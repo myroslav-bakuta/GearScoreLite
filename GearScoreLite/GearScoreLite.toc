@@ -1,8 +1,9 @@
 ## Interface: 30300
-## Title: GearScoreLite: Reborn
+## Title: |cff7a63c4GearScoreLite Reborn|r
 ## Notes: Helps you quickly and easily judge a player's level of gear.
+## Notes-ruRU: Допомагає швидко й просто оцінити рівень спорядження гравця.
+## Author: Kappa (original: Mirrikat45, Gnomezilla)
 ## Version: 4.1.1
-## Author: Mirrikat45 & Gnomezilla [mod by Kappa]
 ## SavedVariables: GS_Settings, GS_Cache, GS_DebugLog
 ## X-Conflicts: GearScore
 
