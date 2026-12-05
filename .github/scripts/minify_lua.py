@@ -11,6 +11,7 @@ source. The file stays line-oriented (rather than collapsed), so the reported
 line is still readable in the minified file from the same release zip.
 """
 
+import re
 import sys
 
 
@@ -87,11 +88,30 @@ def strip_comments(src):
 	return ''.join(out)
 
 
+_TOKEN = re.compile(
+    r"""(?P<text>\[(?P<s>=*)\[.*?(?:\](?P=s)\]|\Z)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)
+      |(?P<newline>\n)
+      |(?P<code>[^\["'\n]+|.)""",
+    re.S | re.X)
+
+
+def drop_blank_lines(text):
+    """Blank lines and trailing spaces go, except inside multiline strings."""
+    lines, line, protected = [], "", False
+    for m in list(_TOKEN.finditer(text)) + [None]:
+        if m is None or m.group("newline"):
+            kept = line if protected else line.rstrip()
+            if protected or kept.strip():
+                lines.append(kept)
+            line, protected = "", False
+        else:
+            line += m.group()
+            protected = protected or (m.group("text") is not None and "\n" in m.group())
+    return "\n".join(lines) + "\n" if lines else ""
+
+
 def minify(src):
-	stripped = strip_comments(src)
-	lines = [line.rstrip() for line in stripped.split('\n')]
-	kept = [line for line in lines if line.strip()]
-	return '\n'.join(kept) + '\n' if kept else ''
+	return drop_blank_lines(strip_comments(src))
 
 
 def main(paths):
